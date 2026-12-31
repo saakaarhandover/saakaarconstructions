@@ -88,113 +88,169 @@ export default function Journey() {
           reducedMotion: boolean;
         };
 
-        if (conditions.reducedMotion) return;
-
-        // Hero image movement
-        gsap.fromTo(
-          section.querySelector(".journey-hero-image"),
-          { scale: 1.18, yPercent: -3 },
-          {
-            scale: 1,
-            yPercent: 0,
-            ease: "none",
-            scrollTrigger: {
-              trigger: section.querySelector(".journey-hero"),
-              start: "top top",
-              end: "bottom top",
-              scrub: 1,
-            },
-          }
-        );
-
-        // Hero text reveal
-        const opening = gsap.timeline({
-          scrollTrigger: {
-            trigger: section.querySelector(".journey-hero"),
-            start: "top 70%",
-            once: true,
-          },
-        });
-
-        opening
-          .from(section.querySelector(".journey-eyebrow"), {
-            opacity: 0,
-            x: -30,
-            duration: 0.8,
-          })
-          .from(
-            section.querySelector(".journey-year"),
-            {
-              opacity: 0,
-              y: 100,
-              scale: 0.85,
-              duration: 1.3,
-              ease: "power4.out",
-            },
-            "-=0.3"
-          )
-          .from(
-            section.querySelector(".journey-opening-title"),
-            {
-              opacity: 0,
-              y: 70,
-              duration: 1.1,
-              ease: "power3.out",
-            },
-            "-=0.7"
-          )
-          .from(
-            section.querySelector(".journey-opening-copy"),
-            {
-              opacity: 0,
-              y: 25,
-              duration: 0.8,
-            },
-            "-=0.5"
+        // Keep everything visible when reduced motion is requested.
+        if (conditions.reducedMotion) {
+          gsap.set(
+            section.querySelectorAll(
+              ".journey-eyebrow, .journey-year, .journey-opening-title, .journey-opening-copy, .journey-marker, .journey-photo, .journey-content, .journey-chapter-year, .journey-chapter-title, .journey-chapter-copy, .journey-finale-content, .finale-word, .finale-watermark, .finale-gold-line"
+            ),
+            { clearProps: "all" }
           );
+          return;
+        }
 
-        // Timeline progress
-        gsap.fromTo(
-          section.querySelector(".journey-progress"),
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: "none",
+        const get = (selector: string) =>
+          section.querySelector<HTMLElement>(selector);
+
+        // --------------------------------------------------
+        // HERO IMAGE PARALLAX
+        // --------------------------------------------------
+
+        const hero = get(".journey-hero");
+        const heroImage = get(".journey-hero-image");
+
+        if (hero && heroImage) {
+          gsap.fromTo(
+            heroImage,
+            { scale: 1.12, yPercent: -2 },
+            {
+              scale: 1,
+              yPercent: 0,
+              ease: "none",
+              scrollTrigger: {
+                trigger: hero,
+                start: "top top",
+                end: "bottom top",
+                scrub: 1,
+              },
+            }
+          );
+        }
+
+        // --------------------------------------------------
+        // HERO TEXT REVEAL
+        // --------------------------------------------------
+
+        const eyebrow = get(".journey-eyebrow");
+        const openingYear = get(".journey-year");
+        const openingTitle = get(".journey-opening-title");
+        const openingCopy = get(".journey-opening-copy");
+
+        if (hero && eyebrow && openingYear && openingTitle && openingCopy) {
+          const opening = gsap.timeline({
             scrollTrigger: {
-              trigger: section.querySelector(".journey-timeline"),
-              start: "top 55%",
-              end: "bottom 55%",
-              scrub: 0.8,
-            },
-          }
-        );
-
-        // Chapter reveals
-        const chapterElements = gsap.utils.toArray<HTMLElement>(
-          section.querySelectorAll(".journey-chapter")
-        );
-
-        chapterElements.forEach((chapter) => {
-          const image = chapter.querySelector(".journey-photo");
-          const content = chapter.querySelector(".journey-content");
-          const marker = chapter.querySelector(".journey-marker");
-          const year = chapter.querySelector(".journey-chapter-year");
-          const title = chapter.querySelector(".journey-chapter-title");
-          const copy = chapter.querySelector(".journey-chapter-copy");
-
-          const direction =
-            chapter.classList.contains("journey-reverse") ? -1 : 1;
-
-          const timeline = gsap.timeline({
-            scrollTrigger: {
-              trigger: chapter,
-              start: "top 72%",
+              trigger: hero,
+              start: "top 70%",
               once: true,
             },
           });
 
-          timeline
-            .fromTo(
+          opening
+            .from(eyebrow, {
+              opacity: 0,
+              x: -25,
+              duration: 0.7,
+              ease: "power3.out",
+            })
+            .from(
+              openingYear,
+              {
+                opacity: 0,
+                y: 75,
+                scale: 0.92,
+                duration: 1.2,
+                ease: "power4.out",
+              },
+              "-=0.25"
+            )
+            .from(
+              openingTitle,
+              {
+                opacity: 0,
+                y: 45,
+                duration: 0.9,
+                ease: "power3.out",
+              },
+              "-=0.65"
+            )
+            .from(
+              openingCopy,
+              {
+                opacity: 0,
+                y: 20,
+                duration: 0.7,
+                ease: "power2.out",
+              },
+              "-=0.4"
+            );
+        }
+
+        // --------------------------------------------------
+        // TIMELINE PROGRESS
+        // --------------------------------------------------
+
+        const timelineSection = get(".journey-timeline");
+        const progress = get(".journey-progress");
+
+        if (timelineSection && progress) {
+          gsap.fromTo(
+            progress,
+            { scaleY: 0 },
+            {
+              scaleY: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: timelineSection,
+                start: "top 55%",
+                end: "bottom 55%",
+                scrub: 0.8,
+              },
+            }
+          );
+        }
+
+        // --------------------------------------------------
+        // CHAPTER ANIMATIONS
+        // --------------------------------------------------
+
+        const chapterElements = Array.from(
+          section.querySelectorAll<HTMLElement>(".journey-chapter")
+        );
+
+        chapterElements.forEach((chapter) => {
+          const image = chapter.querySelector<HTMLElement>(
+            ".journey-photo"
+          );
+          const content = chapter.querySelector<HTMLElement>(
+            ".journey-content"
+          );
+          const marker = chapter.querySelector<HTMLElement>(
+            ".journey-marker"
+          );
+          const year = chapter.querySelector<HTMLElement>(
+            ".journey-chapter-year"
+          );
+          const title = chapter.querySelector<HTMLElement>(
+            ".journey-chapter-title"
+          );
+          const copy = chapter.querySelector<HTMLElement>(
+            ".journey-chapter-copy"
+          );
+
+          const direction = chapter.classList.contains("journey-reverse")
+            ? -1
+            : 1;
+
+          const reveal = gsap.timeline({
+            scrollTrigger: {
+              trigger: chapter,
+              start: "top 75%",
+              once: true,
+            },
+          });
+
+          if (marker) {
+            reveal.fromTo(
               marker,
               { scale: 0, opacity: 0 },
               {
@@ -203,48 +259,91 @@ export default function Journey() {
                 duration: 0.5,
                 ease: "back.out(2)",
               }
-            )
-            .fromTo(
+            );
+          }
+
+          if (image) {
+            reveal.fromTo(
               image,
               {
                 clipPath: "inset(0 0 100% 0)",
-                y: 35,
+                y: 25,
               },
               {
                 clipPath: "inset(0 0 0% 0)",
                 y: 0,
-                duration: 1.2,
+                duration: 1.1,
                 ease: "power4.inOut",
               },
-              "-=0.1"
-            )
-            .fromTo(
+              marker ? "-=0.1" : 0
+            );
+          }
+
+          if (content) {
+            reveal.fromTo(
               content,
               {
                 opacity: 0,
-                x: conditions.desktop ? 55 * direction : 0,
-                y: conditions.mobile ? 30 : 0,
+                x: conditions.desktop ? 45 * direction : 0,
+                y: conditions.mobile ? 25 : 0,
               },
               {
                 opacity: 1,
                 x: 0,
                 y: 0,
-                duration: 1,
+                duration: 0.9,
                 ease: "power3.out",
               },
-              "-=0.8"
-            )
-            .from(year, { opacity: 0, y: 20, duration: 0.5 }, "-=0.45")
-            .from(title, { opacity: 0, y: 30, duration: 0.7 }, "-=0.25")
-            .from(copy, { opacity: 0, y: 20, duration: 0.7 }, "-=0.35");
+              image ? "-=0.75" : 0
+            );
+          }
 
-          // Image parallax
+          if (year) {
+            reveal.from(
+              year,
+              {
+                opacity: 0,
+                y: 15,
+                duration: 0.5,
+              },
+              content ? "-=0.4" : 0
+            );
+          }
+
+          if (title) {
+            reveal.from(
+              title,
+              {
+                opacity: 0,
+                y: 25,
+                duration: 0.65,
+                ease: "power3.out",
+              },
+              "-=0.25"
+            );
+          }
+
+          if (copy) {
+            reveal.from(
+              copy,
+              {
+                opacity: 0,
+                y: 18,
+                duration: 0.65,
+                ease: "power2.out",
+              },
+              "-=0.35"
+            );
+          }
+
+          // Gentle image parallax.
           if (image) {
-            const imageElement = image.querySelector("img");
+            const imageElement =
+              image.querySelector<HTMLElement>("img");
 
             if (imageElement) {
               gsap.to(imageElement, {
-                yPercent: 10,
+                yPercent: 8,
                 ease: "none",
                 scrollTrigger: {
                   trigger: chapter,
@@ -257,89 +356,101 @@ export default function Journey() {
           }
         });
 
-        // Finale reveal
-        const finale = section.querySelector(".journey-finale");
-        const finaleContent = section.querySelector(
-          ".journey-finale-content"
-        );
+        // --------------------------------------------------
+        // FINALE ANIMATIONS
+        // --------------------------------------------------
 
-        gsap.fromTo(
-          finaleContent,
-          { opacity: 0, y: 55 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1.2,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: finale,
-              start: "top 75%",
-              once: true,
-            },
-          }
-        );
-
-        // Finale typography: flowing entrance
+        const finale = get(".journey-finale");
+        const finaleContent = get(".journey-finale-content");
         const finaleWords = section.querySelectorAll(".finale-word");
+        const watermark = get(".finale-watermark");
+        const goldLine = get(".finale-gold-line");
 
-        gsap.fromTo(
-          finaleWords,
-          {
-            opacity: 0,
-            y: 85,
-            rotateX: -18,
-            skewY: 4,
-          },
-          {
-            opacity: 1,
-            y: 0,
-            rotateX: 0,
-            skewY: 0,
-            duration: 1.35,
-            stagger: 0.18,
-            ease: "power4.out",
-            scrollTrigger: {
-              trigger: finale,
-              start: "top 65%",
-              once: true,
-            },
-          }
-        );
+        if (finale && finaleContent) {
+          gsap.fromTo(
+            finaleContent,
+            { opacity: 0, y: 45 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 1.1,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: finale,
+                start: "top 75%",
+                once: true,
+              },
+            }
+          );
+        }
 
-        gsap.fromTo(
-          section.querySelector(".finale-watermark"),
-          { opacity: 0, x: -45 },
-          {
-            opacity: 1,
-            x: 0,
-            duration: 1.8,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: finale,
-              start: "top 65%",
-              once: true,
+        if (finale && finaleWords.length) {
+          gsap.fromTo(
+            finaleWords,
+            {
+              opacity: 0,
+              y: 65,
+              rotateX: -12,
+              skewY: 3,
             },
-          }
-        );
+            {
+              opacity: 1,
+              y: 0,
+              rotateX: 0,
+              skewY: 0,
+              duration: 1.2,
+              stagger: 0.16,
+              ease: "power4.out",
+              scrollTrigger: {
+                trigger: finale,
+                start: "top 65%",
+                once: true,
+              },
+            }
+          );
+        }
 
-        gsap.fromTo(
-          section.querySelector(".finale-gold-line"),
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            duration: 1,
-            ease: "power3.inOut",
-            scrollTrigger: {
-              trigger: finale,
-              start: "top 70%",
-              once: true,
-            },
-          }
-        );
-      }
+        if (finale && watermark) {
+          gsap.fromTo(
+            watermark,
+            { opacity: 0, x: -35 },
+            {
+              opacity: 1,
+              x: 0,
+              duration: 1.5,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: finale,
+                start: "top 65%",
+                once: true,
+              },
+            }
+          );
+        }
+
+        if (finale && goldLine) {
+          gsap.fromTo(
+            goldLine,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              duration: 1,
+              ease: "power3.inOut",
+              scrollTrigger: {
+                trigger: finale,
+                start: "top 70%",
+                once: true,
+              },
+            }
+          );
+        }
+      },
+      section
     );
 
-    return () => mm.revert();
+    return () => {
+      mm.revert();
+    };
   }, []);
 
   return (
@@ -356,15 +467,18 @@ export default function Journey() {
             src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=2200&q=90"
             alt="Contemporary architecture"
             fill
+            priority={false}
             sizes="100vw"
             className="journey-hero-image object-cover"
           />
+
           <div className="absolute inset-0 bg-gradient-to-t from-[#f8f8f5] via-[#f8f8f5]/65 to-[#f8f8f5]/30" />
         </div>
 
         <div className="relative z-10 mx-auto w-full max-w-[1450px]">
           <div className="journey-eyebrow mb-8 flex items-center gap-4">
             <span className="h-px w-12 bg-[#aa9656]" />
+
             <span className="text-[10px] uppercase tracking-[0.35em] text-[#8e8051]">
               Our Journey
             </span>
@@ -393,6 +507,7 @@ export default function Journey() {
             <span className="text-[9px] uppercase tracking-[0.25em] text-[#777970]">
               Scroll to discover our story
             </span>
+
             <span className="text-[10px] tracking-[0.2em] text-[#9b8950]">
               EST. 1996
             </span>
@@ -455,6 +570,7 @@ export default function Journey() {
 
               <div className="absolute bottom-5 left-5 flex items-center gap-3">
                 <span className="h-px w-8 bg-[#aa9656]" />
+
                 <span className="text-[9px] uppercase tracking-[0.25em] text-white">
                   Chapter {chapter.number}
                 </span>
@@ -466,7 +582,9 @@ export default function Journey() {
                 <span className="text-[11px] uppercase tracking-[0.3em] text-[#9b8950]">
                   {chapter.year}
                 </span>
+
                 <span className="h-px w-10 bg-[#20251f]/20" />
+
                 <span className="text-[9px] uppercase tracking-[0.2em] text-[#92928a]">
                   {chapter.number} / 05
                 </span>
@@ -490,13 +608,15 @@ export default function Journey() {
         ))}
       </div>
 
-      {/* WHITE TYPOGRAPHIC FINALE */}
+      {/* TYPOGRAPHIC FINALE */}
 
-      <section className="journey-finale">
+      <div className="journey-finale">
         <div className="finale-inner">
           <div className="finale-heading">
             <span className="finale-eyebrow">THE WAY WE BUILD</span>
+
             <h2>Our Vision</h2>
+
             <span className="finale-gold-line" />
           </div>
 
@@ -534,7 +654,7 @@ export default function Journey() {
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
       <style jsx>{`
         .journey-section {
