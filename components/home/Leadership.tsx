@@ -201,7 +201,7 @@ export default function Leadership() {
 
               <div className="lead-image-parallax absolute inset-0">
                 <Image
-                  src="/images/about/Vishnu Sir.JPEG"
+                  src="/images/about/Vishnu Sir.JPG"
                   alt="Vishnu Kumar Choudhary, Managing Director of Saakaar Constructions"
                   fill
                   priority
