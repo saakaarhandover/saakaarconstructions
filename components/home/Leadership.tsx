@@ -2,337 +2,238 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowUpRight } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 
-gsap.registerPlugin(ScrollTrigger);
+const ease = [0.22, 1, 0.36, 1] as const;
 
 export default function Leadership() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const imageRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const ctx = gsap.context(() => {
-      const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-
-      if (reduceMotion) {
-        gsap.set(
-          ".lead-intro, .lead-copy, .lead-name-word, .lead-detail",
-          { opacity: 1, y: 0, rotateX: 0 }
-        );
-
-        gsap.set(".lead-image-inner", {
-          scale: 1,
-          opacity: 1,
-          clipPath: "inset(0% 0% 0% 0%)",
-        });
-
-        return;
-      }
-
-      const intro = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: "top 75%",
-          once: true,
-        },
-      });
-
-      intro
-        .fromTo(
-          ".lead-intro",
-          { opacity: 0, y: 25 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.8,
-            stagger: 0.15,
-            ease: "power3.out",
-          }
-        )
-        .fromTo(
-          ".lead-image-inner",
-          {
-            clipPath: "inset(12% 0% 0% 0%)",
-            scale: 1.08,
-            opacity: 0.7,
-          },
-          {
-            clipPath: "inset(0% 0% 0% 0%)",
-            scale: 1,
-            opacity: 1,
-            duration: 1.4,
-            ease: "power3.inOut",
-          },
-          "-=0.4"
-        )
-        .fromTo(
-          ".lead-name-word",
-          {
-            y: 55,
-            opacity: 0,
-            rotateX: -35,
-          },
-          {
-            y: 0,
-            opacity: 1,
-            rotateX: 0,
-            duration: 0.85,
-            stagger: 0.13,
-            ease: "power4.out",
-          },
-          "-=0.7"
-        )
-        .fromTo(
-          ".lead-copy",
-          { y: 25, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.8,
-            stagger: 0.12,
-            ease: "power3.out",
-          },
-          "-=0.4"
-        )
-        .fromTo(
-          ".lead-detail",
-          { y: 20, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.7,
-            stagger: 0.12,
-            ease: "power3.out",
-          },
-          "-=0.3"
-        );
-
-      gsap.fromTo(
-        ".lead-accent-line",
-        { scaleX: 0, transformOrigin: "left center" },
-        {
-          scaleX: 1,
-          duration: 1.1,
-          ease: "power3.inOut",
-          scrollTrigger: {
-            trigger: ".lead-accent-line",
-            start: "top 90%",
-            once: true,
-          },
-        }
-      );
-
-      gsap.to(".lead-image-parallax", {
-        yPercent: -5,
-        ease: "none",
-        scrollTrigger: {
-          trigger: imageRef.current,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 1,
-        },
-      });
-    }, section);
-
-    return () => ctx.revert();
-  }, []);
+  const fadeUp = {
+    hidden: {
+      opacity: 0,
+      y: reduceMotion ? 0 : 22,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.75,
+        ease,
+      },
+    },
+  };
 
   return (
     <section
-      ref={sectionRef}
       id="leadership"
-      className="relative overflow-hidden bg-[#171715] py-20 md:py-24 lg:py-28"
+      className="overflow-hidden bg-[#faf9f6] px-5 py-10 text-[#22231f] sm:px-8 md:py-12 lg:px-14"
     >
-      {/* Background detail */}
-
-      <div className="pointer-events-none absolute -right-40 top-20 h-[500px] w-[500px] rounded-full bg-[#c4a46a]/[0.035] blur-[120px]" />
-
-      <div className="relative mx-auto max-w-[1500px] px-6 md:px-12 lg:px-20">
+      <div className="mx-auto max-w-[1120px]">
 
         {/* Section heading */}
-
-        <div className="mb-12 grid grid-cols-1 items-end gap-7 md:mb-16 md:grid-cols-[1.2fr_0.8fr]">
-
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+          variants={{
+            hidden: {},
+            visible: {
+              transition: {
+                staggerChildren: 0.14,
+              },
+            },
+          }}
+          className="mb-7 flex flex-col justify-between gap-4 border-b border-[#dedbd2] pb-5 md:flex-row md:items-end"
+        >
           <div>
-            <div className="lead-intro mb-5 flex items-center gap-4">
-              <span className="h-px w-11 bg-[#c4a46a]" />
+            <motion.span
+              variants={fadeUp}
+              className="mb-2 flex items-center gap-3 text-[9px] font-semibold uppercase tracking-[0.23em] text-[#9b8657]"
+            >
+              <span className="h-px w-8 bg-[#b49a62]" />
+              The People Behind Saakaar
+            </motion.span>
 
-              <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.27em] text-[#c4a46a]">
-                The People Behind Saakaar
-              </span>
-            </div>
-
-            <h2 className="lead-intro font-display text-5xl leading-[1.08] tracking-[-0.04em] text-[#f3f0e9] md:text-6xl lg:text-[68px]">
-              Leadership With
-              <br />
-              <span className="text-[#c4a46a]">
+            <motion.h2
+              variants={fadeUp}
+              className="font-display text-[34px] leading-[1.12] tracking-[-0.04em] sm:text-[42px]"
+            >
+              Leadership With{" "}
+              <span className="text-[#b29a65]">
                 A Lasting Vision.
               </span>
-            </h2>
+            </motion.h2>
           </div>
 
-          <p className="lead-intro max-w-[410px] font-sans text-[14px] leading-[1.9] text-white/65 md:justify-self-end md:pb-2">
-            Strong organisations are shaped by people,
-            purpose and the vision to create something
-            meaningful that stands beyond the present.
-          </p>
+          <motion.p
+            variants={fadeUp}
+            className="max-w-[330px] pb-1 text-[12px] leading-6 text-[#77766f]"
+          >
+            Strong organisations are shaped by people, purpose and
+            the vision to create something meaningful that stands
+            beyond the present.
+          </motion.p>
+        </motion.div>
 
-        </div>
-
-        {/* Leadership profile */}
-
-        <div className="grid grid-cols-1 items-center gap-10 border-t border-white/15 pt-10 md:grid-cols-[0.85fr_1.15fr] md:gap-14 lg:gap-24 lg:pt-14">
+        {/* Main profile */}
+        <div className="grid items-center gap-8 md:grid-cols-[0.78fr_1.22fr] md:gap-12">
 
           {/* Portrait */}
-
-          <div
-            ref={imageRef}
-            className="relative mx-auto w-full max-w-[470px]"
+          <motion.div
+            initial={{
+              opacity: 0,
+              x: reduceMotion ? 0 : -28,
+            }}
+            whileInView={{
+              opacity: 1,
+              x: 0,
+            }}
+            viewport={{
+              once: true,
+              amount: 0.1,
+            }}
+            transition={{
+              duration: 0.9,
+              ease,
+            }}
+            className="relative mx-auto w-full max-w-[370px] md:mx-0"
           >
-            <div className="lead-image-inner relative aspect-[4/5] overflow-hidden bg-[#292722]">
+            {/* Decorative corners */}
+            <div className="absolute -left-2 -top-2 z-10 h-9 w-9 border-l border-t border-[#b49a62]" />
+            <div className="absolute -bottom-2 -right-2 z-10 h-9 w-9 border-b border-r border-[#b49a62]" />
 
-              <div className="lead-image-parallax absolute inset-0">
-                <Image
-                  src="/images/about/Vishnu Sir.jpeg"
-                  alt="Vishnu Kumar Choudhary, Managing Director of Saakaar Constructions"
-                  fill
-                  priority
-                  sizes="(max-width: 768px) 100vw, 40vw"
-                  className="object-cover object-top"
-                />
+            <div className="relative aspect-[4/4.2] w-full overflow-hidden bg-[#e9e8e3]">
+              <Image
+                src="/images/about/vishnu-sir.jpeg"
+                alt="Vishnu Kumar Choudhary, Managing Director of Saakaar Constructions"
+                fill
+                priority
+                sizes="(max-width: 768px) 100vw, 370px"
+                className="object-cover object-top"
+              />
+
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
+
+              <div className="absolute bottom-4 left-4 z-10 text-[9px] font-semibold uppercase tracking-[0.18em] text-white">
+                Leadership · Vision · Growth
               </div>
-
-              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-
-              <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
-                <span className="font-sans text-[10px] font-medium uppercase tracking-[0.25em] text-[#e0c895]">
-                  Leadership · Vision · Growth
-                </span>
-              </div>
-
             </div>
+          </motion.div>
 
-            {/* Decorative frame */}
-
-            <div className="pointer-events-none absolute -bottom-3 -right-3 -z-0 h-24 w-24 border-b border-r border-[#c4a46a]/50" />
-
-            <div className="absolute -left-3 -top-3 h-14 w-14 border-l border-t border-[#c4a46a]/50" />
-
-          </div>
-
-          {/* Leadership information */}
-
-          <div className="relative">
-
-            <div className="lead-copy mb-5 flex items-center gap-3">
-              <span className="h-px w-8 bg-[#c4a46a]" />
-
-              <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-[#c4a46a]">
-                Managing Director
-              </span>
-            </div>
-
-            {/* Animated name */}
-
-            <h3
-              className="mb-4 overflow-hidden font-display text-[42px] leading-[1.12] tracking-[-0.025em] text-[#f3f0e9] sm:text-5xl lg:text-[60px]"
-              style={{ perspective: "700px" }}
+          {/* Profile information */}
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{
+              once: true,
+              amount: 0.12,
+            }}
+            variants={{
+              hidden: {},
+              visible: {
+                transition: {
+                  staggerChildren: 0.13,
+                  delayChildren: 0.12,
+                },
+              },
+            }}
+          >
+            <motion.span
+              variants={fadeUp}
+              className="mb-3 flex items-center gap-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#9b8657]"
             >
-              <span className="lead-name-word inline-block">
-                Vishnu Kumar
-              </span>
-              <br />
-              <span className="lead-name-word inline-block text-[#c4a46a]">
+              <span className="h-px w-7 bg-[#b49a62]" />
+              Managing Director
+            </motion.span>
+
+            <motion.h3
+              variants={fadeUp}
+              className="font-display text-[36px] leading-[1.08] tracking-[-0.04em] sm:text-[43px] lg:text-[47px]"
+            >
+              Vishnu Kumar{" "}
+              <span className="text-[#b29a65]">
                 Choudhary
               </span>
-            </h3>
+            </motion.h3>
 
-            <p className="lead-copy font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-white/60">
-              Architect & Managing Director
-              <span className="mx-2 text-[#c4a46a]">/</span>
-              Saakaar Constructions
-            </p>
+            <motion.p
+              variants={fadeUp}
+              className="mt-3 text-[9px] font-semibold uppercase tracking-[0.17em] text-[#88877f]"
+            >
+              Architect & Managing Director / Saakaar Constructions
+            </motion.p>
 
-            <div className="lead-accent-line my-7 h-px w-full bg-gradient-to-r from-[#c4a46a]/80 via-white/15 to-transparent" />
+            <motion.div
+              variants={fadeUp}
+              className="my-5 h-px bg-[#dedbd2]"
+            />
 
-            <p className="lead-copy max-w-[620px] font-sans text-[15px] leading-[1.95] text-white/80 md:text-[16px]">
-              An architect by profession, Vishnu Kumar
-              Choudhary brings an understanding of design,
-              planning and development to his leadership
-              at Saakaar Constructions.
-            </p>
+            <motion.div
+              variants={fadeUp}
+              className="space-y-3 text-[12px] leading-[1.9] text-[#65665f]"
+            >
+              <p>
+                An architect by profession, Vishnu Kumar Choudhary
+                brings an understanding of design, planning and
+                development to his leadership at Saakaar Constructions.
+              </p>
 
-            <p className="lead-copy mt-5 max-w-[620px] font-sans text-[15px] leading-[1.95] text-white/65 md:text-[16px]">
-              With a vision rooted in thoughtful development
-              and lasting value, his approach reflects the
-              importance of creating spaces that respond
-              to the needs of people and communities.
-            </p>
+              <p>
+                With a vision rooted in thoughtful development and
+                lasting value, his approach reflects the importance
+                of creating spaces that respond to the needs of people
+                and communities.
+              </p>
+            </motion.div>
 
-            {/* Credentials */}
-
-            <div className="mt-9 grid grid-cols-1 gap-6 border-y border-white/15 py-6 sm:grid-cols-2">
-
-              <div className="lead-detail">
-                <span className="mb-3 block font-sans text-[10px] font-semibold uppercase tracking-[0.19em] text-[#c4a46a]">
+            {/* Education and professional focus */}
+            <motion.div
+              variants={fadeUp}
+              className="mt-5 grid grid-cols-2 gap-5 border-y border-[#dedbd2] py-4"
+            >
+              <div>
+                <span className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em] text-[#9b8657]">
                   Education
                 </span>
 
-                <p className="font-sans text-[14px] leading-7 text-white/80">
+                <p className="text-[12px] leading-6 text-[#45463f]">
                   Bachelor of Architecture
                   <br />
                   NIT Patna
                 </p>
               </div>
 
-              <div className="lead-detail">
-                <span className="mb-3 block font-sans text-[10px] font-semibold uppercase tracking-[0.19em] text-[#c4a46a]">
+              <div>
+                <span className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.18em] text-[#9b8657]">
                   Professional Focus
                 </span>
 
-                <p className="font-sans text-[14px] leading-7 text-white/80">
+                <p className="text-[12px] leading-6 text-[#45463f]">
                   Architecture
                   <br />
                   Planning & Development
                 </p>
               </div>
+            </motion.div>
 
-            </div>
-
-            {/* Closing statement */}
-
-            <div className="lead-detail mt-8 flex items-start gap-4">
-              <span className="mt-2 h-7 w-px shrink-0 bg-[#c4a46a]" />
-
-              <p className="max-w-[520px] font-display text-[22px] leading-[1.5] text-[#e0c895] md:text-[25px]">
-                Building with purpose. Leading with vision.
-              </p>
-            </div>
-
-          </div>
-
+            <motion.p
+              variants={fadeUp}
+              className="mt-5 font-display text-[19px] leading-snug text-[#a38b59] sm:text-[21px]"
+            >
+              Building with purpose. Leading with vision.
+            </motion.p>
+          </motion.div>
         </div>
 
-        {/* Bottom signature */}
-
-        <div className="lead-copy mt-16 flex items-center justify-between border-t border-white/10 pt-6">
-          <span className="font-sans text-[9px] font-medium uppercase tracking-[0.22em] text-white/40">
-            Saakaar Constructions
-          </span>
-
-          <span className="font-sans text-[9px] uppercase tracking-[0.2em] text-[#c4a46a]/70">
-            Leadership & Legacy
-          </span>
-        </div>
-
+        {/* Closing divider */}
+        <motion.div
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, ease }}
+          className="mt-8 h-px origin-left bg-[#dedbd2]"
+        />
       </div>
     </section>
   );

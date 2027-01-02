@@ -72,17 +72,16 @@ const interests = [
   },
 ];
 
-const AUTO_DELAY = 3000;
+const AUTO_DELAY = 5000;
 
 export default function AreaOfInterest() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isVisible, setIsVisible] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
-  const selectSlide = useCallback((index: number) => {
-    setActiveIndex(index);
-  }, []);
+  const active = interests[activeIndex];
+  const ActiveIcon = active.icon;
 
   const nextSlide = useCallback(() => {
     setActiveIndex((current) => (current + 1) % interests.length);
@@ -94,7 +93,6 @@ export default function AreaOfInterest() {
     );
   }, []);
 
-  // Reveal section when it enters the viewport
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
@@ -106,9 +104,7 @@ export default function AreaOfInterest() {
           observer.disconnect();
         }
       },
-      {
-        threshold: 0.12,
-      }
+      { threshold: 0.1 }
     );
 
     observer.observe(section);
@@ -116,19 +112,13 @@ export default function AreaOfInterest() {
     return () => observer.disconnect();
   }, []);
 
-  // Automatically rotate categories every 3 seconds
   useEffect(() => {
     if (!isVisible || isPaused) return;
 
-    const timer = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % interests.length);
-    }, AUTO_DELAY);
+    const timer = window.setInterval(nextSlide, AUTO_DELAY);
 
     return () => window.clearInterval(timer);
-  }, [isVisible, isPaused]);
-
-  const active = interests[activeIndex];
-  const ActiveIcon = active.icon;
+  }, [isVisible, isPaused, nextSlide]);
 
   return (
     <section
@@ -146,108 +136,117 @@ export default function AreaOfInterest() {
       <div className="aoi-container">
 
         {/* Section heading */}
-        <div className="aoi-top">
-          <span className="aoi-eyebrow">
-            YOUR NEXT CHAPTER STARTS HERE
-          </span>
+        <div className="aoi-heading">
+          <div>
+            <div className="aoi-eyebrow">
+              <span />
+              YOUR NEXT CHAPTER STARTS HERE
+            </div>
 
-          <span className="aoi-top-right">
-            EXPLORE YOUR INTEREST
-          </span>
-        </div>
-
-        <div className="aoi-layout">
-
-          {/* Intro */}
-          <div className="aoi-intro">
             <h2>
               Where Do You
               <br />
-              See Yourself?
+              See <em>Yourself?</em>
             </h2>
+          </div>
 
-            <p>
-              Whether you are looking for a home, exploring
-              an opportunity or seeking a partnership, there
-              is a place for you in our journey.
+          <div className="aoi-heading-side">
+            <span className="aoi-side-number">06</span>
+
+            <p className="aoi-side-title">
+              Different aspirations.
+              <br />
+              One journey forward.
             </p>
 
-            <div className="aoi-navigation">
+            <p className="aoi-heading-description">
+              Whether you are looking for a home, exploring an opportunity
+              or seeking a partnership, there is a place for you in our journey.
+            </p>
+          </div>
+        </div>
+
+        {/* Main experience */}
+        <div className="aoi-main">
+
+          {/* Blue active category panel */}
+          <div className="aoi-panel" key={active.number}>
+            <div className="aoi-panel-top">
+              <span>YOUR JOURNEY WITH SAAKAAR</span>
+              <span>{active.number} / 06</span>
+            </div>
+
+            <div className="aoi-panel-content">
+              <div className="aoi-icon">
+                <ActiveIcon size={27} strokeWidth={1.5} />
+              </div>
+
+              <div className="aoi-panel-copy">
+                <span className="aoi-kicker">A PLACE FOR YOU</span>
+
+                <h3>{active.title}</h3>
+
+                <p>{active.description}</p>
+
+                <Link href={active.link} className="aoi-action">
+                  {active.action}
+                  <ArrowUpRight size={18} />
+                </Link>
+              </div>
+            </div>
+
+            <div className="aoi-panel-bottom">
+              <span>BUILDING WITH PURPOSE</span>
+              <span>SAAKAAR CONSTRUCTIONS</span>
+            </div>
+
+            <div className="aoi-progress">
+              <span
+                key={active.number}
+                style={{ animationDuration: `${AUTO_DELAY}ms` }}
+              />
+            </div>
+          </div>
+
+          {/* Panel navigation */}
+          <div className="aoi-controls">
+            <div className="aoi-control-copy">
+              <span>EXPLORE YOUR INTEREST</span>
+              <p>Find the right place to begin.</p>
+            </div>
+
+            <div className="aoi-arrows">
+              <span className="aoi-counter">
+                {active.number} <i>/</i> 06
+              </span>
+
               <button
                 type="button"
                 onClick={previousSlide}
                 aria-label="Previous category"
               >
-                <ArrowLeft size={17} />
+                <ArrowLeft size={18} />
               </button>
-
-              <span>
-                {active.number} <i>/</i> 06
-              </span>
 
               <button
                 type="button"
                 onClick={nextSlide}
                 aria-label="Next category"
               >
-                <ArrowRight size={17} />
+                <ArrowRight size={18} />
               </button>
-            </div>
-          </div>
-
-          {/* Active category information */}
-          <div className="aoi-display">
-            <div className="aoi-display-top">
-              <span>YOUR JOURNEY WITH SAAKAAR</span>
-              <span>{active.number} / 06</span>
-            </div>
-
-            <div
-              className="aoi-display-content"
-              key={active.number}
-              aria-live="polite"
-            >
-              <div className="aoi-icon">
-                <ActiveIcon size={25} strokeWidth={1.25} />
-              </div>
-
-              <span className="aoi-small-label">
-                A PLACE FOR YOU
-              </span>
-
-              <h3>{active.title}</h3>
-
-              <p>{active.description}</p>
-
-              <Link href={active.link} className="aoi-action">
-                {active.action}
-                <ArrowUpRight size={17} />
-              </Link>
-            </div>
-
-            <div className="aoi-display-bottom">
-              <span>BUILDING WITH PURPOSE</span>
-              <span>SAAKAAR CONSTRUCTIONS</span>
-            </div>
-
-            <div className="aoi-timer">
-              <span
-                key={active.number}
-                className="aoi-timer-progress"
-                style={{ animationDuration: `${AUTO_DELAY}ms` }}
-              />
             </div>
           </div>
         </div>
 
-        {/* All category buttons */}
-        <div className="aoi-category-section">
+        {/* Six category selectors */}
+        <div className="aoi-categories">
           <div className="aoi-category-heading">
             <span>CHOOSE YOUR INTEREST</span>
             <span>06 CATEGORIES</span>
           </div>
 
-          <div className="aoi-category-buttons">
+          <div className="aoi-category-grid">
             {interests.map((item, index) => {
               const Icon = item.icon;
               const selected = activeIndex === index;
@@ -256,47 +255,48 @@ export default function AreaOfInterest() {
                 <button
                   key={item.number}
                   type="button"
-                  className={`aoi-category-button ${
-                    selected ? "active" : ""
+                  onClick={() => setActiveIndex(index)}
+                  className={`aoi-category ${
+                    selected ? "is-active" : ""
                   }`}
-                  onClick={() => selectSlide(index)}
                   aria-pressed={selected}
                 >
-                  <Icon size={15} strokeWidth={1.5} />
-                  <span>{item.title}</span>
-                  {selected && (
-                    <ArrowUpRight size={14} className="aoi-button-arrow" />
-                  )}
+                  <span className="aoi-category-icon">
+                    <Icon size={19} strokeWidth={1.5} />
+                  </span>
+
+                  <span className="aoi-category-text">
+                    <small>{item.number}</small>
+                    <strong>{item.title}</strong>
+                  </span>
+
+                  <ArrowUpRight
+                    size={17}
+                    className="aoi-category-arrow"
+                  />
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Footer */}
+        {/* Closing statement */}
         <div className="aoi-footer">
-          <p>
-            Good relationships build great possibilities.
-            <span>LET US BUILD SOMETHING MEANINGFUL TOGETHER.</span>
-          </p>
+          <p>Good relationships build great possibilities.</p>
+          <span>LET US BUILD SOMETHING MEANINGFUL TOGETHER.</span>
         </div>
-
       </div>
 
       <style jsx>{`
         .aoi-section {
           width: 100%;
-          background: #fff;
-          color: #202020;
-          padding: 48px 25px 35px;
-          font-family: inherit;
           overflow: hidden;
-
+          background: #f8f8f5;
+          color: #20211f;
+          padding: 46px 5.5% 35px;
           opacity: 0;
-          transform: translateY(35px);
-          transition:
-            opacity 1s ease,
-            transform 1s cubic-bezier(.2,.7,.2,1);
+          transform: translateY(18px);
+          transition: opacity 0.7s ease, transform 0.7s ease;
         }
 
         .aoi-section.aoi-visible {
@@ -306,116 +306,110 @@ export default function AreaOfInterest() {
 
         .aoi-container {
           width: 100%;
-          max-width: 1030px;
+          max-width: 1240px;
           margin: 0 auto;
         }
 
-        .aoi-top {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 25px;
-        }
+        /* Heading */
 
-        .aoi-eyebrow,
-        .aoi-top-right {
-          font-size: 8px;
-          letter-spacing: .17em;
-          color: #999;
-        }
-
-        .aoi-layout {
+        .aoi-heading {
           display: grid;
-          grid-template-columns: 1fr .85fr;
+          grid-template-columns: 1.2fr 0.8fr;
+          align-items: end;
+          gap: 45px;
+          margin-bottom: 30px;
+        }
+
+        .aoi-eyebrow {
+          display: flex;
           align-items: center;
-          gap: 75px;
-        }
-
-        .aoi-intro h2 {
-          margin: 0;
-          font-size: clamp(42px, 5vw, 62px);
-          font-weight: 400;
-          line-height: .98;
-          letter-spacing: -.065em;
-          color: #202020;
-        }
-
-        .aoi-intro > p {
-          max-width: 370px;
-          margin: 18px 0 25px;
-          color: #777;
+          gap: 12px;
+          margin-bottom: 15px;
+          color: #9c8351;
           font-size: 11px;
-          line-height: 1.85;
+          font-weight: 600;
+          letter-spacing: 0.18em;
         }
 
-        .aoi-navigation {
-          display: flex;
-          align-items: center;
-          gap: 15px;
-        }
-
-        .aoi-navigation button {
+        .aoi-eyebrow span {
           width: 34px;
-          height: 34px;
-          border: 1px solid #dedede;
-          background: transparent;
-          border-radius: 50%;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          color: #333;
-          cursor: pointer;
-          transition: background .25s ease, color .25s ease;
+          height: 1px;
+          background: #b59a65;
         }
 
-        .aoi-navigation button:hover {
-          background: #202020;
-          color: #fff;
+        .aoi-heading h2 {
+          margin: 0;
+          font-family: var(--font-playfair), Georgia, serif;
+          font-size: clamp(46px, 4.5vw, 62px);
+          font-weight: 400;
+          line-height: 1.08;
+          letter-spacing: -0.045em;
         }
 
-        .aoi-navigation span {
-          color: #333;
-          font-size: 9px;
-          letter-spacing: .1em;
-        }
-
-        .aoi-navigation i {
-          color: #aaa;
+        .aoi-heading h2 em {
+          color: #ad925c;
           font-style: normal;
-          padding: 0 3px;
         }
 
-        /* Information panel */
+        .aoi-heading-side {
+          max-width: 400px;
+          justify-self: end;
+          padding-bottom: 5px;
+        }
 
-        .aoi-display {
-          min-height: 290px;
+        .aoi-side-number {
+          display: block;
+          margin-bottom: 8px;
+          color: #b39a67;
+          font-family: var(--font-playfair), Georgia, serif;
+          font-size: 36px;
+        }
+
+        .aoi-side-title {
+          margin: 0;
+          color: #282a2d;
+          font-size: 17px;
+          line-height: 1.6;
+        }
+
+        .aoi-heading-side .aoi-heading-description {
+          margin-top: 12px;
+          color: #777872;
+          font-size: 13px;
+          line-height: 1.8;
+        }
+
+        /* Main panel layout */
+
+        .aoi-main {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) 225px;
+          gap: 18px;
+          align-items: stretch;
+        }
+
+        .aoi-panel {
           position: relative;
           display: flex;
           flex-direction: column;
-          padding: 23px 27px 19px;
-          background: #f5f5f3;
+          min-height: 275px;
+          padding: 24px 29px 19px;
+          overflow: hidden;
+          color: #fff;
+          background:
+            radial-gradient(
+              circle at 85% 15%,
+              rgba(75, 119, 155, 0.32),
+              transparent 42%
+            ),
+            linear-gradient(115deg, #092f52 0%, #104b76 100%);
+          animation: panelEnter 0.4s ease both;
         }
 
-        .aoi-display-top,
-        .aoi-display-bottom {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 10px;
-          color: #999;
-          font-size: 7px;
-          letter-spacing: .13em;
-        }
-
-        .aoi-display-content {
-          margin: 25px 0 22px;
-          animation: aoiEnter .45s ease both;
-        }
-
-        @keyframes aoiEnter {
+        @keyframes panelEnter {
           from {
-            opacity: 0;
-            transform: translateY(12px);
+            opacity: 0.65;
+            transform: translateY(7px);
           }
           to {
             opacity: 1;
@@ -423,213 +417,424 @@ export default function AreaOfInterest() {
           }
         }
 
+        .aoi-panel-top,
+        .aoi-panel-bottom {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 12px;
+          color: rgba(255, 255, 255, 0.72);
+          font-size: 10px;
+          letter-spacing: 0.13em;
+        }
+
+        .aoi-panel-content {
+          display: flex;
+          align-items: flex-start;
+          gap: 23px;
+          flex: 1;
+          padding: 25px 0 22px;
+        }
+
         .aoi-icon {
           display: flex;
+          flex: 0 0 52px;
           align-items: center;
           justify-content: center;
-          width: 45px;
-          height: 45px;
-          margin-bottom: 20px;
-          border: 1px solid #d8d8d5;
+          width: 52px;
+          height: 52px;
+          border: 1px solid rgba(226, 197, 143, 0.6);
           border-radius: 50%;
-          color: #333;
+          color: #e4c38a;
         }
 
-        .aoi-small-label {
+        .aoi-panel-copy {
+          min-width: 0;
+          max-width: 650px;
+        }
+
+        .aoi-kicker {
           display: block;
-          margin-bottom: 9px;
-          color: #999;
-          font-size: 7px;
-          letter-spacing: .15em;
-        }
-
-        .aoi-display h3 {
-          margin: 0;
-          color: #202020;
-          font-size: clamp(26px, 3vw, 34px);
-          font-weight: 400;
-          line-height: 1.12;
-          letter-spacing: -.05em;
-        }
-
-        .aoi-display-content p {
-          max-width: 370px;
-          margin: 12px 0 16px;
-          color: #777;
+          margin-bottom: 7px;
+          color: #e4c38a;
           font-size: 10px;
-          line-height: 1.8;
+          letter-spacing: 0.17em;
+        }
+
+        .aoi-panel h3 {
+          margin: 0;
+          color: #fff;
+          font-family: var(--font-playfair), Georgia, serif;
+          font-size: clamp(34px, 3.2vw, 43px);
+          font-weight: 400;
+          line-height: 1.2;
+          letter-spacing: -0.025em;
+        }
+
+        .aoi-panel-copy p {
+          max-width: 650px;
+          margin: 11px 0 16px;
+          color: rgba(255, 255, 255, 0.84);
+          font-size: 14px;
+          line-height: 1.75;
         }
 
         .aoi-action {
           display: inline-flex;
           align-items: center;
           gap: 10px;
-          color: #202020;
-          font-size: 8px;
-          letter-spacing: .07em;
+          padding-bottom: 6px;
+          border-bottom: 1px solid rgba(226, 197, 143, 0.7);
+          color: #e4c38a;
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: 0.1em;
           text-decoration: none;
-          border-bottom: 1px solid #333;
-          padding-bottom: 5px;
-          transition: gap .25s ease;
+          transition: gap 0.25s ease;
         }
 
         .aoi-action:hover {
-          gap: 17px;
+          gap: 16px;
         }
 
-        .aoi-display-bottom {
-          margin-top: auto;
+        .aoi-panel-bottom {
+          padding-top: 13px;
+          border-top: 1px solid rgba(255, 255, 255, 0.2);
         }
 
-        /* Auto-rotation progress */
-
-        .aoi-timer {
+        .aoi-progress {
           position: absolute;
+          right: 0;
           bottom: 0;
           left: 0;
-          width: 100%;
           height: 2px;
-          background: #e7e7e5;
-          overflow: hidden;
+          background: rgba(255, 255, 255, 0.15);
         }
 
-        .aoi-timer-progress {
+        .aoi-progress span {
           display: block;
-          height: 100%;
           width: 100%;
-          background: #333;
+          height: 100%;
+          background: #e4c38a;
+          transform: scaleX(0);
           transform-origin: left;
-          animation: aoiTimer linear forwards;
+          animation: progress linear forwards;
         }
 
-        @keyframes aoiTimer {
-          from {
-            transform: scaleX(0);
-          }
+        @keyframes progress {
           to {
             transform: scaleX(1);
           }
         }
 
-        /* Category selector buttons */
+        /* Right navigation panel */
 
-        .aoi-category-section {
-          margin-top: 26px;
+        .aoi-controls {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          padding: 23px 19px;
+          border: 1px solid #e4e1d9;
+          background: #fff;
+        }
+
+        .aoi-control-copy > span {
+          color: #9d8554;
+          font-size: 10px;
+          font-weight: 600;
+          letter-spacing: 0.14em;
+        }
+
+        .aoi-control-copy p {
+          margin: 12px 0 0;
+          color: #333630;
+          font-family: var(--font-playfair), Georgia, serif;
+          font-size: 24px;
+          line-height: 1.4;
+        }
+
+        .aoi-arrows {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+        }
+
+        .aoi-counter {
+          flex: 1;
+          color: #565a5d;
+          font-size: 12px;
+          letter-spacing: 0.1em;
+        }
+
+        .aoi-counter i {
+          color: #aaa;
+          font-style: normal;
+          padding: 0 3px;
+        }
+
+        .aoi-arrows button {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 37px;
+          height: 37px;
+          border: 1px solid #deded8;
+          border-radius: 50%;
+          background: #fff;
+          color: #263e54;
+          cursor: pointer;
+          transition: 0.25s ease;
+        }
+
+        .aoi-arrows button:hover {
+          border-color: #0d4169;
+          background: #0d4169;
+          color: #fff;
+        }
+
+        /* Category navigation */
+
+        .aoi-categories {
+          margin-top: 25px;
         }
 
         .aoi-category-heading {
           display: flex;
           justify-content: space-between;
-          padding-bottom: 10px;
-          border-bottom: 1px solid #dedede;
-          color: #999;
-          font-size: 7px;
-          letter-spacing: .15em;
+          padding-bottom: 11px;
+          border-bottom: 1px solid #e2dfd7;
+          color: #85867f;
+          font-size: 10px;
+          letter-spacing: 0.14em;
         }
 
-        .aoi-category-buttons {
+        .aoi-category-grid {
+          display: grid;
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+          gap: 9px;
+          padding-top: 12px;
+        }
+
+        .aoi-category {
           display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-          padding-top: 13px;
-        }
-
-        .aoi-category-button {
-          display: inline-flex;
           align-items: center;
-          gap: 8px;
-          min-height: 35px;
-          padding: 8px 12px;
-          border: 1px solid #e4e4e4;
-          border-radius: 2px;
+          gap: 9px;
+          min-width: 0;
+          min-height: 68px;
+          padding: 10px;
+          border: 1px solid #e5e2db;
           background: #fff;
-          color: #777;
-          font-family: inherit;
-          font-size: 9px;
+          color: #555a5e;
+          text-align: left;
           cursor: pointer;
           transition:
-            color .25s ease,
-            border-color .25s ease,
-            background .25s ease;
+            background 0.25s ease,
+            border-color 0.25s ease,
+            color 0.25s ease;
         }
 
-        .aoi-category-button:hover,
-        .aoi-category-button.active {
-          background: #202020;
-          border-color: #202020;
+        .aoi-category:hover {
+          border-color: #a78e5d;
+        }
+
+        .aoi-category.is-active {
+          border-color: #0d4169;
+          background: #0d4169;
           color: #fff;
         }
 
-        .aoi-button-arrow {
-          margin-left: 2px;
+        .aoi-category-icon {
+          display: flex;
+          flex: 0 0 32px;
+          align-items: center;
+          justify-content: center;
+          width: 32px;
+          height: 32px;
+          border: 1px solid #e6e2d9;
+          border-radius: 50%;
+          color: #9c8351;
         }
 
-        /* Footer */
+        .aoi-category.is-active .aoi-category-icon {
+          border-color: rgba(255, 255, 255, 0.4);
+          color: #e4c38a;
+        }
+
+        .aoi-category-text {
+          display: flex;
+          min-width: 0;
+          flex-direction: column;
+          gap: 4px;
+        }
+
+        .aoi-category-text small {
+          color: #a38d61;
+          font-size: 9px;
+          letter-spacing: 0.1em;
+        }
+
+        .aoi-category-text strong {
+          color: inherit;
+          font-size: 11px;
+          font-weight: 500;
+          line-height: 1.4;
+        }
+
+        .aoi-category-arrow {
+          flex: 0 0 auto;
+          margin-left: auto;
+          opacity: 0;
+          color: #e4c38a;
+          transition: opacity 0.2s ease;
+        }
+
+        .aoi-category.is-active .aoi-category-arrow,
+        .aoi-category:hover .aoi-category-arrow {
+          opacity: 1;
+        }
+
+        /* Closing statement */
 
         .aoi-footer {
-          margin-top: 23px;
-          padding-top: 13px;
-          border-top: 1px solid #e5e5e5;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 15px;
+          margin-top: 22px;
+          padding-top: 15px;
+          border-top: 1px solid #e2dfd7;
         }
 
         .aoi-footer p {
           margin: 0;
-          font-size: 11px;
-          line-height: 1.7;
-          color: #292929;
+          color: #363832;
+          font-family: var(--font-playfair), Georgia, serif;
+          font-size: 19px;
         }
 
-        .aoi-footer p span {
-          display: block;
-          font-size: 8px;
-          letter-spacing: .06em;
+        .aoi-footer span {
+          color: #9a855c;
+          font-size: 9px;
+          letter-spacing: 0.12em;
         }
 
-        /* Responsive */
+        /* Tablet */
+
+        @media (max-width: 1100px) {
+          .aoi-section {
+            padding-right: 4%;
+            padding-left: 4%;
+          }
+
+          .aoi-main {
+            grid-template-columns: minmax(0, 1fr) 200px;
+            gap: 13px;
+          }
+
+          .aoi-category-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+          }
+        }
+
+        /* Mobile */
 
         @media (max-width: 700px) {
           .aoi-section {
-            padding: 42px 21px 30px;
+            padding: 38px 20px 28px;
           }
 
-          .aoi-layout {
+          .aoi-heading {
             grid-template-columns: 1fr;
-            gap: 25px;
+            gap: 16px;
+            margin-bottom: 22px;
           }
 
-          .aoi-intro h2 {
-            font-size: 48px;
+          .aoi-heading h2 {
+            font-size: 43px;
           }
 
-          .aoi-intro > p {
-            margin: 14px 0 18px;
+          .aoi-heading-side {
+            justify-self: start;
+            max-width: 440px;
           }
 
-          .aoi-display {
+          .aoi-side-number {
+            display: none;
+          }
+
+          .aoi-side-title {
+            font-size: 15px;
+          }
+
+          .aoi-heading-side .aoi-heading-description {
+            font-size: 13px;
+          }
+
+          .aoi-main {
+            grid-template-columns: 1fr;
+            gap: 10px;
+          }
+
+          .aoi-panel {
             min-height: 280px;
+            padding: 19px;
           }
 
-          .aoi-category-buttons {
-            gap: 7px;
+          .aoi-panel-content {
+            gap: 15px;
+          }
+
+          .aoi-panel h3 {
+            font-size: 34px;
+          }
+
+          .aoi-panel-copy p {
+            font-size: 13px;
+          }
+
+          .aoi-controls {
+            flex-direction: row;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+          }
+
+          .aoi-control-copy p {
+            font-size: 18px;
+          }
+
+          .aoi-category-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+
+          .aoi-category {
+            min-height: 64px;
+          }
+
+          .aoi-footer {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 8px;
           }
         }
 
-        @media (max-width: 400px) {
-          .aoi-intro h2 {
-            font-size: 42px;
+        @media (max-width: 390px) {
+          .aoi-category {
+            gap: 6px;
+            padding: 8px;
           }
 
-          .aoi-display {
-            padding: 20px;
+          .aoi-category-text strong {
+            font-size: 10px;
           }
 
-          .aoi-display h3 {
-            font-size: 27px;
+          .aoi-category-arrow {
+            display: none;
           }
 
-          .aoi-category-button {
-            font-size: 8px;
-            padding: 8px 9px;
+          .aoi-panel-content {
+            flex-direction: column;
+            gap: 12px;
           }
         }
 
@@ -640,15 +845,9 @@ export default function AreaOfInterest() {
             transition: none;
           }
 
-          .aoi-display-content,
-          .aoi-timer-progress {
+          .aoi-panel,
+          .aoi-progress span {
             animation: none;
-          }
-
-          .aoi-action,
-          .aoi-navigation button,
-          .aoi-category-button {
-            transition: none;
           }
         }
       `}</style>

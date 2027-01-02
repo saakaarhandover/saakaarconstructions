@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 
@@ -20,40 +21,42 @@ export default function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#111110]/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-[82px] max-w-[1800px] items-center justify-between px-6 md:px-12 lg:px-16">
+      <div className="mx-auto flex h-[76px] max-w-[1800px] items-center justify-between px-5 sm:px-8 md:px-12 lg:px-16">
 
-        {/* Brand */}
+        {/* Original Saakaar Logo */}
         <Link
           href="/"
           onClick={() => setMenuOpen(false)}
-          className="group flex shrink-0 flex-col leading-none"
-          aria-label="Saakaar Constructions Home"
+          aria-label="Saakaar Home"
+          className="relative block h-[54px] w-[150px] shrink-0 transition-opacity duration-300 hover:opacity-80 md:w-[165px]"
         >
-          <span className="font-display text-[30px] font-semibold tracking-[0.08em] text-[#f3f0e9] transition-colors group-hover:text-[#c4a46a] md:text-[32px]">
-            SAAKAAR
-          </span>
-          <span className="mt-1 text-[8px] tracking-[0.42em] text-[#c4a46a]">
-            CONSTRUCTIONS
-          </span>
+          <Image
+            src="/images/saakaar-logo.png"
+            alt="Saakaar"
+            fill
+            priority
+            sizes="(max-width: 768px) 150px, 165px"
+            className="object-contain object-left"
+          />
         </Link>
 
         {/* Desktop Navigation */}
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-6 xl:flex"
+          className="hidden items-center gap-5 xl:flex 2xl:gap-7"
         >
           {navigation.map((item) => (
             <Link
               key={item.label}
               href={item.href}
-              className="whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.13em] text-white/65 transition-colors duration-300 hover:text-[#c4a46a]"
+              className="whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.13em] text-white/70 transition-colors duration-300 hover:text-[#c4a46a]"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        {/* Desktop CTA */}
+        {/* Desktop Enquiry Button */}
         <Link
           href="/contact"
           className="hidden shrink-0 items-center gap-3 border border-[#c4a46a]/70 px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#c4a46a] transition-all duration-300 hover:bg-[#c4a46a] hover:text-[#111110] xl:flex"
@@ -80,7 +83,7 @@ export default function Navbar() {
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="max-h-[calc(100vh-82px)] overflow-y-auto border-t border-white/10 bg-[#111110] px-6 py-6 xl:hidden"
+          className="max-h-[calc(100vh-76px)] overflow-y-auto border-t border-white/10 bg-[#111110] px-6 py-6 xl:hidden"
         >
           <div className="flex flex-col">
             {navigation.map((item, index) => (

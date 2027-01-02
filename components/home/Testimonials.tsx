@@ -7,79 +7,101 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowLeft,
   ArrowRight,
-  Quote,
   Star,
+  Quote,
+  Pause,
+  Play,
 } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const testimonials = [
+const reviews = [
   {
-    number: "01",
-    name: "Resident Testimonial",
-    role: "Saakaar Aqua City",
+    name: "Raman Sinha",
+    role: "Google Local Guide",
+    location: "Saakaar Aqua City",
+    initials: "RS",
+    quote:
+      "Very nice. One of the best in Patna. Parks, water fountain, basement parking, power backup, temple, hospital, old age home, play school and swimming pool. Many facilities in one campus.",
+  },
+  {
+    name: "Ragani Kumari",
+    role: "Resident",
+    location: "Saakaar Aqua City",
+    initials: "RK",
+    quote:
+      "Aqua City is a beautiful township and the society is developing very fast. The management responds well to clients. It feels wonderful to have a home here. Thank you, Saakaar Construction Pvt. Ltd.",
+  },
+  {
+    name: "Pradeep Kumar",
+    role: "Resident",
     location: "Danapur, Patna",
+    initials: "PK",
     quote:
-      "Replace this text with an approved testimonial from a Saakaar Aqua City resident. Share their experience of the home, community and overall living environment.",
-    initials: "SA",
+      "One of the best-planned gated townships in the Danapur–Patna belt. A clean campus, strong security and great open spaces for families and kids.",
   },
   {
-    number: "02",
-    name: "Client Testimonial",
-    role: "Saakaar Project",
-    location: "Patna, Bihar",
+    name: "Munni Kumari",
+    role: "Resident",
+    location: "Saakaar Aqua City",
+    initials: "MK",
     quote:
-      "Add a genuine client experience here, highlighting the aspects of the project and professional relationship that made a meaningful difference.",
-    initials: "SC",
+      "I am living in this township and I truly love this society. The company has delivered exactly what they committed to me four years ago, which really builds trust and satisfaction. The quality, planning and overall environment are excellent. It feels great to be part of such a well-developed and thoughtfully designed community. Thank you, Saakaar, and thanks to the entire team for making this a wonderful living experience.",
   },
-  {
-    number: "03",
-    name: "Resident Testimonial",
-    role: "Saakaar Residential Development",
-    location: "Patna, Bihar",
-    quote:
-      "Use an approved resident review describing their personal experience with the development, its surroundings and the community.",
-    initials: "SR",
-  },
+];
+
+// Illustrative community photography.
+// Replace these with approved Saakaar resident photographs when available.
+const communityImages = [
+  "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=700&q=85",
+  "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=700&q=85",
+  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=85",
 ];
 
 export default function Testimonials() {
   const sectionRef = useRef<HTMLElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
-  const [direction, setDirection] = useState(1);
+  const cardsRef = useRef<HTMLDivElement>(null);
 
-  const current = testimonials[active];
+  const [startIndex, setStartIndex] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(3);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    const updateLayout = () => {
+      if (window.innerWidth < 640) setVisibleCount(1);
+      else if (window.innerWidth < 1024) setVisibleCount(2);
+      else setVisibleCount(3);
+    };
+
+    updateLayout();
+    window.addEventListener("resize", updateLayout);
+    return () => window.removeEventListener("resize", updateLayout);
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 
     const ctx = gsap.context(() => {
-      const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-
-      if (reduceMotion) {
-        gsap.set(".testimonial-reveal", {
-          opacity: 1,
-          y: 0,
-        });
+      if (
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        gsap.set(".testimonial-reveal", { opacity: 1, y: 0 });
         return;
       }
 
       gsap.fromTo(
         ".testimonial-reveal",
-        { opacity: 0, y: 35 },
+        { opacity: 0, y: 18 },
         {
           opacity: 1,
           y: 0,
-          duration: 1,
-          stagger: 0.14,
-          ease: "power3.out",
+          duration: 0.7,
+          stagger: 0.1,
+          ease: "power2.out",
           scrollTrigger: {
             trigger: section,
-            start: "top 78%",
+            start: "top 88%",
             once: true,
           },
         }
@@ -90,216 +112,223 @@ export default function Testimonials() {
   }, []);
 
   useEffect(() => {
-    if (!contentRef.current) return;
+    if (!cardsRef.current) return;
 
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (reduceMotion) return;
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) return;
 
     gsap.fromTo(
-      contentRef.current,
-      {
-        opacity: 0,
-        x: direction * 24,
-        filter: "blur(5px)",
-      },
+      cardsRef.current,
+      { opacity: 0.65, y: 7 },
       {
         opacity: 1,
-        x: 0,
-        filter: "blur(0px)",
-        duration: 0.55,
-        ease: "power3.out",
+        y: 0,
+        duration: 0.35,
+        ease: "power2.out",
       }
     );
-  }, [active, direction]);
+  }, [startIndex, visibleCount]);
 
-  const changeTestimonial = (step: number) => {
-    setDirection(step);
-    setActive((previous) =>
-      (previous + step + testimonials.length) % testimonials.length
+  // Rotate the visible group every five seconds.
+  useEffect(() => {
+    if (paused) return;
+
+    const timer = window.setInterval(() => {
+      setStartIndex((index) => (index + 1) % reviews.length);
+    }, 5000);
+
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  const next = () => {
+    setStartIndex((index) => (index + 1) % reviews.length);
+  };
+
+  const previous = () => {
+    setStartIndex(
+      (index) => (index - 1 + reviews.length) % reviews.length
     );
   };
+
+  const visibleReviews = Array.from(
+    { length: visibleCount },
+    (_, index) => reviews[(startIndex + index) % reviews.length]
+  );
 
   return (
     <section
       ref={sectionRef}
       id="testimonials"
-      className="relative overflow-hidden bg-[#171715] py-20 md:py-28 lg:py-32"
+      className="relative overflow-hidden bg-[#073b70] py-11 text-white sm:py-12 lg:py-14"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
     >
-      {/* Subtle background detail */}
-      <div className="pointer-events-none absolute -left-40 top-20 h-[420px] w-[420px] rounded-full bg-[#c4a46a]/[0.045] blur-[120px]" />
+      {/* Blue background details */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_75%_15%,rgba(42,143,211,0.35),transparent_48%),linear-gradient(120deg,#062e59_0%,#07508a_55%,#06376b_100%)]" />
 
-      <div className="relative mx-auto max-w-[1440px] px-6 md:px-12 lg:px-20">
+      <div className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-[60%] rounded-full bg-[#1684c4]/20 blur-3xl" />
 
-        {/* Section heading */}
-        <div className="testimonial-reveal mb-12 flex flex-col justify-between gap-7 md:mb-16 md:flex-row md:items-end">
+      <div className="relative mx-auto max-w-[1180px] px-5 sm:px-7 lg:px-9">
+
+        {/* Compact heading and photo collage */}
+        <div className="testimonial-reveal mb-7 grid items-center gap-5 md:grid-cols-[1fr_0.72fr] lg:mb-8">
 
           <div>
-            <div className="mb-5 flex items-center gap-4">
-              <span className="h-px w-11 bg-[#c4a46a]" />
-              <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#c4a46a]">
+            <div className="mb-3 flex items-center gap-3">
+              <span className="h-px w-8 bg-[#e5bd70]" />
+              <span className="text-[9px] font-semibold uppercase tracking-[0.25em] text-[#e5bd70]">
                 Voices of Saakaar
               </span>
             </div>
 
-            <h2 className="font-display text-5xl leading-[1.08] tracking-[-0.04em] text-[#f3f0e9] md:text-6xl lg:text-7xl">
-              Experiences
-              <br />
-              <span className="text-[#c4a46a]">
-                That Speak.
-              </span>
+            <h2 className="font-display text-[34px] leading-[1.12] tracking-[-0.035em] text-white sm:text-[42px] lg:text-[48px]">
+              Experiences That{" "}
+              <span className="text-[#e7bd72]">Speak.</span>
             </h2>
+
+            <p className="mt-3 max-w-[430px] text-[13px] leading-6 text-white/75">
+              Real experiences. Meaningful communities. Discover what
+              residents say about life at Saakaar Aqua City.
+            </p>
           </div>
 
-          <p className="max-w-[360px] pb-1 text-sm leading-7 text-white/60">
-            The true measure of a development is found in
-            the experiences of the people who make it their own.
-          </p>
-        </div>
-
-        {/* Testimonial panel */}
-        <div className="testimonial-reveal relative grid overflow-hidden border border-white/10 bg-[#1d1c19] lg:grid-cols-[0.75fr_1.25fr]">
-
-          {/* Left panel */}
-          <div className="relative flex min-h-[260px] flex-col justify-between overflow-hidden border-b border-white/10 p-7 md:p-10 lg:border-b-0 lg:border-r lg:p-12">
-
-            <div className="absolute -right-10 -top-12 select-none font-display text-[220px] leading-none text-[#c4a46a]/[0.055]">
-              “
-            </div>
-
-            <div className="relative">
-              <span className="text-[10px] uppercase tracking-[0.24em] text-[#c4a46a]">
-                A Saakaar Story
-              </span>
-
-              <div className="mt-8 flex h-14 w-14 items-center justify-center rounded-full border border-[#c4a46a]/35 text-[#c4a46a]">
-                <Quote size={24} strokeWidth={1.3} />
-              </div>
-            </div>
-
-            <div className="relative mt-12">
-              <p className="font-display text-3xl leading-tight text-[#f3f0e9] md:text-4xl">
-                Built with
-                <br />
-                purpose.
-                <br />
-                <span className="text-[#c4a46a]">
-                  Remembered
-                  <br />
-                  through experience.
-                </span>
-              </p>
-
-              <div className="mt-8 h-px w-16 bg-[#c4a46a]" />
-            </div>
-          </div>
-
-          {/* Right panel */}
-          <div className="flex min-h-[390px] flex-col justify-between p-7 md:p-10 lg:min-h-[460px] lg:p-14">
-
-            <div
-              ref={contentRef}
-              className="flex flex-1 flex-col justify-between"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase tracking-[0.22em] text-white/40">
-                  Resident & Client Perspectives
-                </span>
-
-                <span className="font-sans text-xs tabular-nums text-[#c4a46a]">
-                  {current.number} / 03
-                </span>
-              </div>
-
-              <div className="my-10">
-                <div className="mb-7 flex gap-1 text-[#c4a46a]">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star
-                      key={star}
-                      size={13}
-                      strokeWidth={1.3}
-                    />
-                  ))}
-                </div>
-
-                <blockquote className="max-w-[720px] font-display text-2xl leading-[1.5] text-[#f3f0e9] md:text-3xl lg:text-[36px]">
-                  “{current.quote}”
-                </blockquote>
-              </div>
-
-              <div className="flex flex-col justify-between gap-6 border-t border-white/10 pt-7 sm:flex-row sm:items-center">
-
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#c4a46a]/40 bg-[#c4a46a]/10 font-display text-lg text-[#c4a46a]">
-                    {current.initials}
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm font-semibold text-[#f3f0e9]">
-                      {current.name}
-                    </h3>
-                    <p className="mt-1 text-[10px] uppercase tracking-[0.13em] text-[#c4a46a]">
-                      {current.role}
-                    </p>
-                    <p className="mt-1 text-xs text-white/40">
-                      {current.location}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Navigation */}
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => changeTestimonial(-1)}
-                    aria-label="Previous testimonial"
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white transition-all duration-300 hover:border-[#c4a46a] hover:bg-[#c4a46a] hover:text-[#111110]"
-                  >
-                    <ArrowLeft size={17} />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => changeTestimonial(1)}
-                    aria-label="Next testimonial"
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white transition-all duration-300 hover:border-[#c4a46a] hover:bg-[#c4a46a] hover:text-[#111110]"
-                  >
-                    <ArrowRight size={17} />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom statement */}
-        <div className="testimonial-reveal mt-8 flex flex-col justify-between gap-3 border-t border-white/10 pt-6 sm:flex-row sm:items-center">
-          <p className="text-[9px] uppercase tracking-[0.2em] text-white/40">
-            Every experience adds to our story.
-          </p>
-
-          <div className="flex items-center gap-2">
-            {testimonials.map((item, index) => (
-              <button
-                key={item.number}
-                type="button"
-                aria-label={`View testimonial ${index + 1}`}
-                onClick={() => {
-                  setDirection(index > active ? 1 : -1);
-                  setActive(index);
-                }}
-                className={`h-[3px] transition-all duration-500 ${
-                  active === index
-                    ? "w-10 bg-[#c4a46a]"
-                    : "w-5 bg-white/20 hover:bg-white/50"
+          {/* Cropped community photo strip */}
+          <div className="relative hidden h-[145px] items-center justify-end gap-2 overflow-hidden md:flex">
+            {communityImages.map((image, index) => (
+              <div
+                key={image}
+                className={`relative h-full overflow-hidden border-2 border-white/50 shadow-lg ${
+                  index === 1
+                    ? "w-[35%] rounded-[45%_45%_12px_12px]"
+                    : "w-[30%] rounded-[45%_45%_12px_12px]"
                 }`}
-              />
+              >
+                <div
+                  className="absolute inset-0 bg-cover bg-center transition-transform duration-700 hover:scale-110"
+                  style={{ backgroundImage: `url("${image}")` }}
+                />
+              </div>
             ))}
           </div>
         </div>
 
+        {/* Review cards */}
+        <div
+          ref={cardsRef}
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4"
+        >
+          {visibleReviews.map((review) => (
+            <article
+              key={`${review.initials}-${startIndex}`}
+              className="flex min-h-[230px] flex-col rounded-[10px] border border-white/60 bg-white px-5 py-5 text-[#172b42] shadow-[0_10px_30px_rgba(0,20,45,0.13)] sm:min-h-[245px] sm:px-5 sm:py-5"
+            >
+              {/* Reviewer and rating */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e3f0fb] text-sm font-semibold text-[#07518d]">
+                    {review.initials}
+                  </div>
+
+                  <div className="min-w-0">
+                    <h3 className="truncate text-[13px] font-bold text-[#152c45]">
+                      {review.name}
+                    </h3>
+                    <p className="mt-0.5 truncate text-[10px] text-[#718095]">
+                      {review.role}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 gap-[2px] text-[#e6a526]">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star
+                      key={star}
+                      size={12}
+                      fill="currentColor"
+                      strokeWidth={1}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="my-4 h-px bg-[#e5ebf1]" />
+
+              {/* Review text */}
+              <div className="flex flex-1 gap-2">
+                <Quote
+                  size={19}
+                  className="mt-0.5 shrink-0 text-[#5ca5d5]"
+                  fill="currentColor"
+                  strokeWidth={1}
+                />
+
+                <blockquote className="font-sans text-[13px] leading-[1.65] text-[#34465a]">
+                  {review.quote}
+                </blockquote>
+              </div>
+
+              {/* Location */}
+              <div className="mt-4 border-t border-[#e9edf1] pt-3">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.13em] text-[#64809b]">
+                  {review.location}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {/* Navigation and indicators */}
+        <div className="testimonial-reveal mt-5 flex items-center justify-between">
+          <p className="text-[9px] uppercase tracking-[0.17em] text-white/60">
+            Real voices. Real experiences.
+          </p>
+
+          <div className="flex items-center gap-3">
+            <div className="mr-1 flex items-center gap-1.5">
+              {reviews.map((review, index) => (
+                <button
+                  key={review.initials}
+                  type="button"
+                  aria-label={`Show review starting at ${review.name}`}
+                  onClick={() => setStartIndex(index)}
+                  className={`h-[5px] rounded-full transition-all duration-300 ${
+                    startIndex === index
+                      ? "w-7 bg-[#e8bd70]"
+                      : "w-2 bg-white/45 hover:bg-white"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPaused((value) => !value)}
+              aria-label={paused ? "Resume rotation" : "Pause rotation"}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/30 text-white transition hover:border-[#e8bd70] hover:text-[#e8bd70]"
+            >
+              {paused ? <Play size={12} /> : <Pause size={12} />}
+            </button>
+
+            <button
+              type="button"
+              onClick={previous}
+              aria-label="Previous reviews"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/30 text-white transition hover:border-[#e8bd70] hover:bg-[#e8bd70] hover:text-[#073b70]"
+            >
+              <ArrowLeft size={14} />
+            </button>
+
+            <button
+              type="button"
+              onClick={next}
+              aria-label="Next reviews"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/30 text-white transition hover:border-[#e8bd70] hover:bg-[#e8bd70] hover:text-[#073b70]"
+            >
+              <ArrowRight size={14} />
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

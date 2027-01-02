@@ -142,7 +142,7 @@ const projects = [
       ["Development", "Residential"],
       ["Configuration", "2/3 Bedroom Homes"],
       ["Project Type", "Residential Development"],
-      ["Status", "Project information available in company profile"],
+      ["Status", "Completed"],
     ],
   },
   {
@@ -201,12 +201,13 @@ const projects = [
   },
 ];
 
+const visibleCount = 3;
+
 export default function PastProjects() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectedProject, setSelectedProject] =
     useState<(typeof projects)[number] | null>(null);
 
-  const visibleCount = 3;
   const maxIndex = projects.length - visibleCount;
 
   const nextProject = () => {
@@ -224,69 +225,66 @@ export default function PastProjects() {
   return (
     <section
       id="past-projects"
-      className="relative overflow-hidden bg-[#f8f8f5] py-20 text-[#20251f] md:py-24 lg:py-28"
+      className="relative overflow-hidden bg-[#f8f8f5] px-5 py-11 text-[#20251f] sm:px-8 md:py-14 lg:px-14"
     >
-      <div className="mx-auto max-w-[1500px] px-6 md:px-12 lg:px-20">
+      <div className="mx-auto max-w-[1240px]">
 
-        {/* SECTION HEADING */}
-
+        {/* Compact section heading */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 15 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-          className="mb-14 flex flex-col justify-between gap-8 md:flex-row md:items-end"
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6 }}
+          className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end"
         >
           <div>
-            <span className="mb-3 block text-[9px] font-medium uppercase tracking-[0.30em] text-[#858b7d]">
+            <span className="mb-2 block text-[9px] font-medium uppercase tracking-[0.25em] text-[#9a8659]">
               THE JOURNEY WE HAVE BUILT
             </span>
 
-            <h2 className="font-sans text-3xl font-normal leading-tight tracking-[-0.045em] text-[#20251f] md:text-4xl lg:text-[42px]">
+            <h2 className="font-sans text-[32px] font-normal leading-tight tracking-[-0.045em] text-[#20251f] md:text-[38px]">
               Our Projects
             </h2>
 
-            <span className="mt-3 block h-px w-10 bg-[#a68c4b]" />
+            <span className="mt-2 block h-px w-9 bg-[#a68c4b]" />
           </div>
 
-          <p className="max-w-[370px] text-sm font-normal leading-7 text-[#777b71]">
+          <p className="max-w-[350px] text-[13px] leading-6 text-[#777b71]">
             Every project represents a chapter in our journey.
             Explore the developments that reflect our experience,
             commitment and approach to building.
           </p>
         </motion.div>
 
-        {/* FEATURED PROJECT */}
-
-        <div className="mb-7 flex items-center justify-between border-y border-[#dedfd5] py-5">
+        {/* Featured development heading */}
+        <div className="mb-5 flex items-center justify-between border-y border-[#dedfd5] py-3">
           <div>
-            <span className="mb-2 block text-[9px] uppercase tracking-[0.22em] text-[#a68c4b]">
+            <span className="mb-1 block text-[9px] uppercase tracking-[0.2em] text-[#a68c4b]">
               Featured Development
             </span>
 
             <AnimatePresence mode="wait">
               <motion.h3
                 key={activeIndex}
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.35 }}
-                className="font-sans text-2xl font-normal tracking-tight text-[#254a31] md:text-3xl"
+                exit={{ opacity: 0, y: -5 }}
+                transition={{ duration: 0.25 }}
+                className="font-sans text-xl font-normal tracking-tight text-[#254a31] md:text-2xl"
               >
                 {projects[activeIndex].name}
               </motion.h3>
             </AnimatePresence>
           </div>
 
-          <span className="text-[10px] tracking-[0.16em] text-[#888b80]">
+          <span className="text-[10px] tracking-[0.14em] text-[#888b80]">
             {String(activeIndex + 1).padStart(2, "0")} /{" "}
             {String(projects.length).padStart(2, "0")}
           </span>
         </div>
 
-        {/* PROJECT CARDS */}
-
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {/* Three compact project cards */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {projects
               .slice(activeIndex, activeIndex + visibleCount)
@@ -295,59 +293,58 @@ export default function PastProjects() {
                   type="button"
                   key={project.number}
                   layout
-                  initial={{ opacity: 0, y: 25 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -15 }}
+                  exit={{ opacity: 0, y: -10 }}
                   transition={{
-                    duration: 0.5,
-                    delay: index * 0.08,
+                    duration: 0.35,
+                    delay: index * 0.05,
                   }}
                   onClick={() => setSelectedProject(project)}
-                  className="group relative block w-full overflow-hidden border border-[#e5e5dd] bg-white text-left shadow-[0_5px_25px_rgba(30,50,30,0.03)] transition-shadow duration-500 hover:shadow-[0_15px_45px_rgba(30,50,30,0.12)]"
+                  className="group relative block w-full overflow-hidden border border-[#e5e5dd] bg-white text-left"
                 >
-                  <div className="relative aspect-[4/4.5] overflow-hidden">
-
+                  {/* Reduced image height */}
+                  <div className="relative aspect-[5/4] overflow-hidden">
                     <Image
                       src={project.image}
                       alt={`${project.name} - Saakaar Constructions`}
                       fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/5" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-black/10" />
 
-                    <span className="absolute left-5 top-5 text-[9px] font-medium tracking-[0.2em] text-white">
+                    <span className="absolute left-4 top-4 text-[9px] font-medium tracking-[0.18em] text-white">
                       PROJECT {project.number}
                     </span>
 
-                    <span className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/60 text-white transition-all duration-300 group-hover:rotate-45 group-hover:border-[#c4a46a] group-hover:bg-[#c4a46a] group-hover:text-[#20251f]">
-                      <ArrowUpRight size={18} />
+                    <span className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-white/60 text-white transition-all duration-300 group-hover:rotate-45 group-hover:border-[#c4a46a] group-hover:bg-[#c4a46a] group-hover:text-[#20251f]">
+                      <ArrowUpRight size={16} />
                     </span>
 
-                    <div className="absolute inset-x-0 bottom-0 p-6">
-
-                      <span className="mb-3 block text-[9px] font-semibold uppercase tracking-[0.2em] text-[#d8b879]">
+                    <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                      <span className="mb-2 block text-[8px] font-semibold uppercase tracking-[0.18em] text-[#dfc18b]">
                         {project.category}
                       </span>
 
-                      <h3 className="font-sans text-2xl font-medium leading-tight text-white transition-colors duration-300 group-hover:text-[#e4c58c] md:text-3xl">
+                      <h3 className="font-sans text-xl font-medium leading-tight text-white transition-colors duration-300 group-hover:text-[#e4c58c] sm:text-[22px]">
                         {project.name}
                       </h3>
 
-                      <div className="mt-3 flex items-center gap-2 text-xs text-white/75">
-                        <MapPin size={13} />
+                      <div className="mt-2 flex items-center gap-2 text-[11px] text-white/80">
+                        <MapPin size={12} />
                         {project.location}
                       </div>
 
-                      <div className="mt-5 flex items-center justify-between border-t border-white/30 pt-4">
-                        <span className="text-[9px] uppercase tracking-[0.18em] text-white/75">
+                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/30 pt-3">
+                        <span className="text-[8px] uppercase tracking-[0.15em] text-white/75">
                           {project.status}
                         </span>
 
-                        <span className="flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#e4c58c]">
-                          Explore Project
-                          <ArrowUpRight size={13} />
+                        <span className="flex shrink-0 items-center gap-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#e4c58c]">
+                          Explore
+                          <ArrowUpRight size={12} />
                         </span>
                       </div>
                     </div>
@@ -357,26 +354,23 @@ export default function PastProjects() {
           </AnimatePresence>
         </div>
 
-        {/* NAVIGATION */}
-
-        <div className="mt-9 flex flex-col items-center justify-between gap-5 border-t border-[#dedfd5] pt-7 sm:flex-row">
-
-          <p className="text-[9px] uppercase tracking-[0.2em] text-[#999b91]">
+        {/* Compact project navigation */}
+        <div className="mt-5 flex flex-col items-center justify-between gap-3 border-t border-[#dedfd5] pt-4 sm:flex-row">
+          <p className="text-[9px] uppercase tracking-[0.18em] text-[#999b91]">
             A portfolio of considered developments
           </p>
 
-          <div className="flex items-center gap-4">
-
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={previousProject}
               aria-label="Previous projects"
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-[#d7d9cf] text-[#254a31] transition-all duration-300 hover:border-[#254a31] hover:bg-[#254a31] hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#d7d9cf] text-[#254a31] transition-all duration-300 hover:border-[#254a31] hover:bg-[#254a31] hover:text-white"
             >
-              <ArrowLeft size={18} />
+              <ArrowLeft size={16} />
             </button>
 
-            <span className="min-w-[65px] text-center text-[10px] tracking-[0.15em] text-[#777b71]">
+            <span className="min-w-[55px] text-center text-[10px] tracking-[0.13em] text-[#777b71]">
               {String(activeIndex + 1).padStart(2, "0")} —{" "}
               {String(projects.length).padStart(2, "0")}
             </span>
@@ -385,21 +379,19 @@ export default function PastProjects() {
               type="button"
               onClick={nextProject}
               aria-label="Next projects"
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-[#d7d9cf] text-[#254a31] transition-all duration-300 hover:border-[#254a31] hover:bg-[#254a31] hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#d7d9cf] text-[#254a31] transition-all duration-300 hover:border-[#254a31] hover:bg-[#254a31] hover:text-white"
             >
-              <ArrowRight size={18} />
+              <ArrowRight size={16} />
             </button>
-
           </div>
         </div>
       </div>
 
-      {/* PROJECT DETAIL MODAL */}
-
+      {/* Project detail modal */}
       <AnimatePresence>
         {selectedProject && (
           <motion.div
-            className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#172019]/70 p-4 backdrop-blur-md md:p-8"
+            className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#172019]/75 p-4 backdrop-blur-sm md:p-6"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -409,24 +401,23 @@ export default function PastProjects() {
               role="dialog"
               aria-modal="true"
               aria-label={`${selectedProject.name} project details`}
-              initial={{ opacity: 0, scale: 0.94, y: 25 }}
+              initial={{ opacity: 0, scale: 0.96, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 15 }}
-              transition={{ duration: 0.4 }}
+              exit={{ opacity: 0, scale: 0.97, y: 10 }}
+              transition={{ duration: 0.3 }}
               onClick={(event) => event.stopPropagation()}
-              className="relative my-auto grid w-full max-w-5xl overflow-hidden border border-[#e6e5dc] bg-[#f8f8f5] shadow-2xl md:grid-cols-2"
+              className="relative my-auto grid w-full max-w-4xl overflow-hidden border border-[#e6e5dc] bg-[#f8f8f5] shadow-2xl md:grid-cols-2"
             >
-
               <button
                 type="button"
                 onClick={() => setSelectedProject(null)}
                 aria-label="Close project details"
-                className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/70 bg-black/30 text-white transition hover:bg-[#254a31]"
+                className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/70 bg-black/40 text-white transition hover:bg-[#254a31]"
               >
-                <X size={18} />
+                <X size={17} />
               </button>
 
-              <div className="relative min-h-[280px] md:min-h-[570px]">
+              <div className="relative min-h-[230px] md:min-h-[450px]">
                 <Image
                   src={selectedProject.image}
                   alt={selectedProject.name}
@@ -437,40 +428,39 @@ export default function PastProjects() {
 
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
 
-                <span className="absolute bottom-6 left-6 text-[10px] uppercase tracking-[0.2em] text-white">
+                <span className="absolute bottom-5 left-5 text-[9px] uppercase tracking-[0.2em] text-white">
                   Project {selectedProject.number}
                 </span>
               </div>
 
-              <div className="flex flex-col justify-center p-7 md:p-10 lg:p-12">
-
-                <span className="mb-4 text-[9px] font-semibold uppercase tracking-[0.25em] text-[#a68c4b]">
+              <div className="flex flex-col justify-center p-6 sm:p-8">
+                <span className="mb-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#a68c4b]">
                   {selectedProject.category}
                 </span>
 
-                <h3 className="font-sans text-4xl font-normal leading-tight tracking-[-0.03em] text-[#254a31] md:text-5xl">
+                <h3 className="font-sans text-3xl font-normal leading-tight tracking-[-0.03em] text-[#254a31] sm:text-4xl">
                   {selectedProject.name}
                 </h3>
 
-                <p className="mt-4 flex items-center gap-2 text-xs text-[#777b71]">
+                <p className="mt-3 flex items-center gap-2 text-xs text-[#777b71]">
                   <MapPin size={14} className="text-[#a68c4b]" />
                   {selectedProject.location}
                 </p>
 
-                <p className="mt-7 text-sm leading-7 text-[#777b71]">
+                <p className="mt-5 text-[13px] leading-6 text-[#777b71]">
                   {selectedProject.description}
                 </p>
 
-                <div className="my-7 h-px bg-[#dedfd5]" />
+                <div className="my-5 h-px bg-[#dedfd5]" />
 
-                <span className="mb-5 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#a68c4b]">
+                <span className="mb-4 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#a68c4b]">
                   Project Overview
                 </span>
 
-                <div className="grid grid-cols-2 gap-x-5 gap-y-5">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-4">
                   {selectedProject.details.map(([label, value]) => (
                     <div key={label}>
-                      <span className="mb-1 block text-[9px] font-semibold uppercase tracking-[0.15em] text-[#a0a195]">
+                      <span className="mb-1 block text-[8px] font-semibold uppercase tracking-[0.13em] text-[#a0a195]">
                         {label}
                       </span>
 
@@ -484,12 +474,11 @@ export default function PastProjects() {
                 <button
                   type="button"
                   onClick={() => setSelectedProject(null)}
-                  className="mt-9 inline-flex w-fit items-center gap-3 border-b border-[#a68c4b] pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#254a31] transition hover:text-[#a68c4b]"
+                  className="mt-7 inline-flex w-fit items-center gap-3 border-b border-[#a68c4b] pb-2 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#254a31] transition hover:text-[#a68c4b]"
                 >
                   Back to Projects
-                  <ArrowUpRight size={15} />
+                  <ArrowUpRight size={14} />
                 </button>
-
               </div>
             </motion.div>
           </motion.div>
